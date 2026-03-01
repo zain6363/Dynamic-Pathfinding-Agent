@@ -2,7 +2,7 @@ import pygame
 import random
 import math
 import time
-from queue import PriorityQueue
+import heapq
 
 WIDTH, HEIGHT = 1000, 700
 GRID_WIDTH = 700
@@ -82,12 +82,12 @@ def search(grid, heuristic, algo):
     start.h = heuristic(start, goal)
     start.f = start.h
 
-    pq = PriorityQueue()
-    pq.put((start.f, id(start), start))
+    pq = []
+    heapq.heappush(pq, (start.f, id(start), start))
     visited = 0
 
-    while not pq.empty():
-        _,_,current = pq.get()
+    while pq:
+        _, _, current = heapq.heappop(pq)
         visited += 1
 
         if current == goal:
@@ -102,13 +102,13 @@ def search(grid, heuristic, algo):
                     nb.h = heuristic(nb, goal)
                     nb.f = nb.g + nb.h
                     nb.parent = current
-                    pq.put((nb.f,id(nb),nb))
+                    heapq.heappush(pq, (nb.f, id(nb), nb))
             else:
                 if nb.parent is None:
                     nb.h = heuristic(nb, goal)
                     nb.f = nb.h
                     nb.parent = current
-                    pq.put((nb.f,id(nb),nb))
+                    heapq.heappush(pq, (nb.f, id(nb), nb))
 
     return [], visited
 
